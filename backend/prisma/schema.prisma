@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED
+  VERIFIED
+  FAILED
+}
+
+model User {
+  id                  String          @id @default(cuid())
+  email               String          @unique
+  passwordHash        String
+  name                String
+  role                Role            @default(STUDENT)
+  resetToken          String?
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  studentProfile      StudentProfile?
+  orders              Order[]
+
+  @@index([role])
+}
+
+model StudentProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  phone        String?
+  city         String?
+  state        String?
+  targetCourse String?  // CA | CS | CMA | CFA
+  attemptYear  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id           String    @id @default(cuid())
+  name         String
+  code         String    @unique // CA, CS, CMA, CFA
+  slug         String    @unique
+  description  String    @db.Text
+  tagline      String?
+  displayOrder Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  lectures     Lecture[]
+}
+
+model Faculty {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String    @unique
+  photoUrl        String
+  designation     String
+  qualifications  String
+  subjects        String    // Comma-separated list of subjects taught
+  bio             String    @db.Text
+  experienceYears Int       @default(5)
+  rating          Float     @default(4.8)
+  studentsTaught  Int       @default(5000)
+  featured        Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  lectures        Lecture[]
+
+  @@index([featured])
+}
+
+model Lecture {
+  id              String      @id @default(cuid())
+  title           String
+  slug            String      @unique
+  description     String      @db.Text
+  subject         String
+  level           String      // e.g., Foundation, Intermediate, Final, Executive, Level I
+  durationHours   Int         @default(120)
+  validityMonths  Int         @default(9)
+  viewsAllowed    String      @default("1.5x Views")
+  language        String      @default("Hindi + English (Hinglish)")
+  deliveryMode    String      @default("Google Drive / Pen Drive Dispatch")
+  price           Int         // INR
+  mrp             Int         // INR original price
+  thumbnailUrl    String
+  popularityScore Int         @default(80)
+  isFeatured      Boolean     @default(false)
+  isLatest        Boolean     @default(false)
+  isActive        Boolean     @default(true)
+  categoryId      String
+  facultyId       String
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  category        Category    @relation(fields: [categoryId], references: [id])
+  faculty         Faculty     @relation(fields: [facultyId], references: [id])
+  orderItems      OrderItem[]
+
+  @@index([categoryId])
+  @@index([facultyId])
+  @@index([subject])
+  @@index([price])
+  @@index([popularityScore])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  userId          String
+  totalAmount     Int         // INR
+  currency        String      @default("INR")
+  status          OrderStatus @default(PENDING)
+  razorpayOrderId String?     @unique
+  billingName     String?
+  billingEmail    String?
+  billingPhone    String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items           OrderItem[]
+  payments        Payment[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  lectureId       String
+  priceAtPurchase Int      // INR
+  lectureTitle    String
+  facultyName     String
+  categoryCode    String
+  createdAt       DateTime @default(now())
+
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  lecture         Lecture  @relation(fields: [lectureId], references: [id])
+
+  @@index([orderId])
+  @@index([lectureId])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  razorpayOrderId   String
+  razorpayPaymentId String?
+  razorpaySignature String?
+  amount            Int           // INR
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  method            String?       // UPI, Card, NetBanking, Test Simulator
+  verifiedAt        DateTime?
+  failureReason     String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([razorpayOrderId])
+  @@index([status])
+}

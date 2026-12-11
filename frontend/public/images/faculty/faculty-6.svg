@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.22" r="0.75">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <rect width="400" height="400" fill="url(#glow)"/>
+  <circle cx="335" cy="65" r="95" fill="#C4B5FD" fill-opacity="0.16"/>
+  <circle cx="65" cy="340" r="115" fill="#FFFFFF" fill-opacity="0.06"/>
+  <circle cx="200" cy="200" r="132" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="200" y="218" text-anchor="middle" dominant-baseline="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="136" font-weight="700" letter-spacing="-2">RN</text>
+</svg>
