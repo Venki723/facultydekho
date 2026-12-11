@@ -35,24 +35,29 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 max-w-xs w-auto pointer-events-none print:hidden">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 shadow-xl border text-sm font-medium transition-all ${
+            className={`pointer-events-auto flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 shadow-xl border border-l-4 text-xs font-medium transition-all bg-white text-slate-900 ${
               t.type === 'success'
-                ? 'bg-emerald-950 text-emerald-50 border-emerald-700'
+                ? 'border-slate-200 border-l-emerald-600'
                 : t.type === 'error'
-                  ? 'bg-rose-950 text-rose-50 border-rose-700'
-                  : 'bg-navy-900 text-white border-navy-700'
+                  ? 'border-slate-200 border-l-rose-600'
+                  : 'border-slate-200 border-l-royal-600'
             }`}
           >
-            {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
-            {t.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
-            {t.type === 'info' && <Info className="w-4 h-4 text-royal-400 shrink-0 mt-0.5" />}
-            <span className="flex-1 leading-snug">{t.message}</span>
-            <button onClick={() => remove(t.id)} className="opacity-70 hover:opacity-100">
-              <X className="w-4 h-4" />
+            {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+            {t.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />}
+            {t.type === 'info' && <Info className="w-4 h-4 text-royal-600 shrink-0" />}
+            <span className="leading-snug">{t.message}</span>
+            <button
+              type="button"
+              onClick={() => remove(t.id)}
+              className="text-slate-400 hover:text-slate-700 ml-1 shrink-0"
+              aria-label="Close notification"
+            >
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         ))}

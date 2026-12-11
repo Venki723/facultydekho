@@ -155,7 +155,7 @@ export default function HomePage() {
                 <span>Trusted by 1,80,000+ CA, CS, CMA &amp; CFA Aspirants Across India</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-bold tracking-tight leading-[1.12]">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-[1.14]">
                 Learn from India&apos;s{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-royal-200 to-white">
                   Best Faculty
